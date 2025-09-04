@@ -1,0 +1,45 @@
+{
+  "target_url": "https://brazoslandcompany.com/listings/0-to-10-acres/",
+  "selectors": {
+    "container": "div.es-listing__content",
+    "title": "div.es-listing__content__inner > a",
+    "price": "div.es-badges.es-listing--hide-on-list",
+    "description": "div.es-listing__content",
+    "link": "a.es-listings__image__link",
+    "image": "img.logo-main",
+    "metadata": "div.es-listing__content__inner"
+  },
+  "mappings": {
+    "primary_data": {
+      "selector": "div.es-listing__content",
+      "attribute": "text",
+      "description": "Extracts the main property details including location, price, and description."
+    },
+    "secondary_data": {
+      "selector": "a.es-listings__image__link",
+      "attribute": "href",
+      "description": "Extracts links to individual property pages for more detailed information."
+    }
+  },
+  "extraction_strategy": "Use the 'es-listing__content' class to extract property details and 'es-listings__image__link' for navigation links. This approach leverages consistent class patterns to systematically gather relevant data across similar pages.",
+  "patterns": [
+    {
+      "type": "css_class",
+      "value": "es-listing__content",
+      "frequency": 3,
+      "description": "This class is used for div elements containing property details, making it useful for extracting relevant information."
+    },
+    {
+      "type": "css_class",
+      "value": "es-listings__image__link",
+      "frequency": 3,
+      "description": "This class is used for anchor tags linking to individual property pages, useful for navigation."
+    },
+    {
+      "type": "structure",
+      "value": "div > div.es-listing__content",
+      "frequency": 3,
+      "description": "The structure of nested divs with specific classes is consistent for property listings, aiding in systematic extraction."
+    }
+  ]
+}

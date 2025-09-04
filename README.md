@@ -50,6 +50,153 @@ This project explores a revolutionary approach to web scraping by leveraging art
 - **Framework Agnostic**: Generated selectors can be used in any scraping framework
 - **Export Capabilities**: Selectors can be exported for use in other projects
 
+## 🗺️ Text-to-Element Mapping: The Foundation
+
+The core innovation of this project lies in its **text-to-element mapping approach**, which serves as the foundation for AI-powered pattern recognition. This technique bridges the gap between human-readable content and machine-actionable web elements.
+
+### 🔍 How Text-to-Element Mapping Works
+
+#### 1. **Comprehensive Element Discovery**
+```python
+# The ElementMapper scans all visible elements on a page
+mappings = scraper.mapper.map_page_elements()
+# Result: {'Contact Us': <WebElement button>, 'Price: $299,000': <WebElement span>, ...}
+```
+
+#### 2. **Intelligent Text Extraction**
+The system extracts meaningful text from various element types:
+- **Direct text content**: Button labels, headings, paragraphs
+- **Attribute values**: Alt text, placeholder text, aria-labels
+- **Computed content**: Link URLs, form values
+- **Contextual text**: Combined parent-child element content
+
+#### 3. **Smart Filtering & Prioritization**
+```python
+# Elements are prioritized by importance:
+# - Interactive elements (buttons, links) = High priority
+# - Content elements (headings, text) = Medium priority  
+# - Decorative elements (icons, spacers) = Low priority
+```
+
+#### 4. **Visibility & Accessibility Validation**
+Only truly visible and accessible elements are mapped:
+- ✅ Element is displayed and enabled
+- ✅ Has positive dimensions (width > 0, height > 0)
+- ✅ Is within viewport boundaries
+- ✅ CSS visibility is not hidden
+- ✅ Opacity is greater than 0
+
+### 🎯 Why This Approach is Revolutionary
+
+#### **Human-Centric Data Extraction**
+Instead of relying on fragile CSS selectors or XPath expressions, the system works with the actual text content that humans see and interact with.
+
+```python
+# Traditional approach (fragile):
+element = driver.find_element(By.CSS_SELECTOR, "div.property-price > span.amount")
+
+# Text-to-element mapping (robust):
+element = scraper.find_element_by_text("Price: $299,000")
+```
+
+#### **AI-Ready Data Structure**
+The text-to-element mappings create a perfect dataset for AI analysis:
+
+```python
+# Sample data sent to GPT-4o:
+{
+    "text": "6.675 Acres",
+    "tag": "h2", 
+    "id": "property-size",
+    "class": "size-heading primary-info",
+    "element_type": "heading"
+}
+```
+
+#### **Cross-Page Pattern Recognition**
+By comparing text patterns across similar pages, the AI can identify:
+- **Consistent data types**: Prices, addresses, descriptions
+- **Structural similarities**: How information is organized
+- **Naming conventions**: Common labels and formats
+- **Content hierarchies**: Primary vs secondary information
+
+### 🔧 Implementation Details
+
+#### **ElementMapper Class** (`utils/element_mapper.py`)
+```python
+class ElementMapper:
+    def map_page_elements(self) -> Dict[str, WebElement]:
+        """Creates comprehensive text-to-element mappings"""
+        
+    def find_element_by_text(self, text: str, partial_match: bool = True) -> WebElement:
+        """Find elements by their visible text content"""
+        
+    def search_elements_by_pattern(self, pattern: str) -> List[Tuple[str, WebElement]]:
+        """Search for elements matching text patterns"""
+```
+
+#### **Real-World Example**
+For a real estate property page, the mapping might extract:
+
+```python
+{
+    "6.675 Acres": <h2 class="property-size">,
+    "$299,000": <span class="price-amount">,
+    "Contact Agent": <button class="contact-btn">,
+    "Navasota, TX": <span class="location">,
+    "Rural Land for Sale": <h1 class="property-title">,
+    "View Photos": <a class="photo-gallery-link">,
+    # ... 50+ more mappings
+}
+```
+
+#### **AI Analysis Integration**
+This rich dataset enables the AI to:
+1. **Process ALL visible text**: The AI receives every text-element mapping from the page
+2. **Search based on user requests**: AI analyzes all visible text to find elements matching user's specific requirements
+3. **Identify data types**: "$299,000" → Price field, "Contact Agent" → Action button
+4. **Recognize patterns**: Similar price formats, contact methods, and content structures across pages
+5. **Generate selectors**: Create robust CSS/XPath for targeted data extraction
+6. **Validate consistency**: Ensure selectors work across similar pages
+
+#### **🎯 AI-Powered Target Element Discovery**
+When you provide a user request like "extract property prices and contact information", the AI:
+
+```python
+# 1. Receives ALL visible text-element mappings
+all_mappings = {
+    "$299,000": <span class="price">,
+    "Contact Agent": <button class="contact-btn">,
+    "6.675 Acres": <h2 class="size">,
+    "View Photos": <a class="gallery-link">,
+    # ... 100+ more mappings
+}
+
+# 2. AI analyzes ALL text to find relevant elements
+ai_analysis = ai_analyzer.analyze_page_patterns(
+    text_mappings=all_mappings,  # Every visible element
+    user_request="extract property prices and contact information"
+)
+
+# 3. AI identifies target elements from the complete dataset
+relevant_elements = [
+    {"text": "$299,000", "relevance_score": 0.95, "type": "price"},
+    {"text": "Contact Agent", "relevance_score": 0.90, "type": "contact"}
+]
+```
+
+**Key Advantage**: Unlike traditional scrapers that require you to specify exact selectors, the AI searches through ALL visible page content to find what you're looking for based on natural language descriptions.
+
+### 🚀 Benefits Over Traditional Approaches
+
+| Traditional Scraping | Text-to-Element Mapping |
+|---------------------|------------------------|
+| ❌ Fragile CSS selectors | ✅ Content-based identification |
+| ❌ Manual selector creation | ✅ Automated pattern recognition |
+| ❌ Breaks with layout changes | ✅ Adapts to content changes |
+| ❌ Site-specific solutions | ✅ Cross-site pattern learning |
+| ❌ Requires technical expertise | ✅ Human-readable approach |
+
 ### 🔧 System Components
 
 #### 🤖 AI Analyzer (`utils/ai_analyzer.py`)
@@ -163,6 +310,58 @@ with StealthScraper(headless=False) as scraper:
     scraper.type_in_element_by_text("Username", "my_username")
 ```
 
+## 🧪 Testing Text-to-Element Mapping
+
+To see the text-to-element mapping approach in action, run the included test scripts:
+
+### Quick Mapping Demo
+```bash
+# Run the simple mapping test to see text-to-element extraction
+python simple_mapping_test.py
+```
+
+This will show you:
+- All visible text elements found on a sample page
+- How text content is mapped to web elements
+- Element priorities and filtering in action
+
+### Comprehensive Mapping Analysis
+```bash
+# Run detailed element mapping analysis
+python test_element_mapping.py
+```
+
+This provides:
+- Complete text-to-element mappings with statistics
+- Element categorization by tag types
+- Text length distribution analysis
+- Pattern search functionality demonstration
+
+### Manual Text-to-Element Exploration
+```python
+from scraper import StealthScraper
+
+with StealthScraper(headless=False) as scraper:
+    scraper.navigate_to("https://your-target-site.com")
+    
+    # Get comprehensive text-to-element mappings
+    mappings = scraper.mapper.map_page_elements()
+    
+    print(f"\n🗺️ Found {len(mappings)} text-element mappings:")
+    for text, element in list(mappings.items())[:10]:  # Show first 10
+        print(f"  '{text}' → {element.tag_name}")
+    
+    # Search for specific patterns
+    price_elements = scraper.mapper.search_elements_by_pattern(r'\$[\d,]+', use_regex=True)
+    print(f"\n💰 Found {len(price_elements)} price-like elements")
+    
+    # Find elements by text content
+    contact_btn = scraper.mapper.find_element_by_text("Contact", partial_match=True)
+    if contact_btn:
+        print(f"\n📞 Found contact element: {contact_btn.tag_name}")
+        contact_btn.click()  # Interact with the element
+```
+
 ## Project Structure
 
 ```
@@ -188,11 +387,14 @@ llm-scraper3/
 
 ### 📁 Key Files Explained
 
+- **`utils/element_mapper.py`** 🗺️: **THE CORE INNOVATION** - Implements the revolutionary text-to-element mapping approach that enables AI-powered pattern recognition
 - **`ai_scraper.py`**: The main orchestrator that coordinates AI analysis, selector generation, and bulk scraping
 - **`utils/ai_analyzer.py`**: Handles GPT-4o API integration for pattern recognition and selector generation
 - **`selector_generator.py`**: Creates robust CSS/XPath selectors with fallback strategies
 - **`extract_selectors.py`**: Exports AI-generated selectors for use in other frameworks
 - **`example_traditional_scraper.py`**: Demonstrates how to use AI-generated selectors with BeautifulSoup
+- **`simple_mapping_test.py`**: Test script demonstrating text-to-element mapping in action
+- **`test_element_mapping.py`**: Comprehensive testing of the element mapping functionality
 - **`ai_scraping_results.json`**: Contains AI analysis results, generated selectors, and validation scores
 
 ## Core Components
